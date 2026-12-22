@@ -46,44 +46,46 @@
 
     <script>
         fetch('./data-elements-2.json')
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Cannot find JSON file: ' + response.status);
-                }
-                return response.json();
-            })
-            .then(data => {
-                const elements = data.dataElements;
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('JSON file not found: ' + response.status);
+        }
+        return response.json();
+    })
+    .then(data => {
+        const elements = Array.isArray(data)
+            ? data
+            : data.dataElements;
 
-                if (!Array.isArray(elements)) {
-                    throw new Error('JSON does not contain a dataElements array.');
-                }
+        if (!Array.isArray(elements)) {
+            throw new Error('Cannot find dataElements array in JSON');
+        }
 
-                const table = document.getElementById('data-table');
+        const table = document.getElementById('data-table');
 
-                elements.forEach(element => {
-                    const row = document.createElement('tr');
+        elements.forEach(element => {
+            const row = document.createElement('tr');
 
-                    const nameCell = document.createElement('td');
-                    nameCell.textContent = element.name;
+            const name = document.createElement('td');
+            name.textContent = element.name;
 
-                    const idCell = document.createElement('td');
-                    idCell.textContent = element.id;
+            const id = document.createElement('td');
+            id.textContent = element.id;
 
-                    row.appendChild(nameCell);
-                    row.appendChild(idCell);
-                    table.appendChild(row);
-                });
+            row.appendChild(name);
+            row.appendChild(id);
+            table.appendChild(row);
+        });
 
-                document.getElementById('status').textContent =
-                    'Loaded ' + elements.length + ' data elements.';
-            })
-            .catch(error => {
-                document.getElementById('status').textContent =
-                    'Error: ' + error.message;
-
-                console.error(error);
-            });
+        console.log('Loaded ' + elements.length + ' data elements');
+    })
+    .catch(error => {
+        console.error('Error loading data:', error);
+        document.body.insertAdjacentHTML(
+            'beforeend',
+            '<p style="color:red;">' + error.message + '</p>'
+        );
+    });
     </script>
 
 </body>
