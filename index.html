@@ -2,11 +2,39 @@
 <html>
 <head>
     <title>Data elements QPS program</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        #status {
+            margin: 15px 0;
+        }
+    </style>
 </head>
 <body>
+
     <h2>Data elements QPS program, version 2.0</h2>
 
-    <table border="1">
+    <p id="status">Loading data...</p>
+
+    <table>
         <thead>
             <tr>
                 <th>Name</th>
@@ -18,22 +46,45 @@
 
     <script>
         fetch('./data-elements-2.json')
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Cannot find JSON file: ' + response.status);
+                }
+                return response.json();
+            })
             .then(data => {
+                const elements = data.dataElements;
+
+                if (!Array.isArray(elements)) {
+                    throw new Error('JSON does not contain a dataElements array.');
+                }
+
                 const table = document.getElementById('data-table');
 
-                data.dataElements.forEach(element => {
+                elements.forEach(element => {
                     const row = document.createElement('tr');
 
-                    row.innerHTML = `
-                        <td>${element.name}</td>
-                        <td>${element.id}</td>
-                    `;
+                    const nameCell = document.createElement('td');
+                    nameCell.textContent = element.name;
 
+                    const idCell = document.createElement('td');
+                    idCell.textContent = element.id;
+
+                    row.appendChild(nameCell);
+                    row.appendChild(idCell);
                     table.appendChild(row);
                 });
+
+                document.getElementById('status').textContent =
+                    'Loaded ' + elements.length + ' data elements.';
             })
-            .catch(error => console.error('Error loading JSON:', error));
+            .catch(error => {
+                document.getElementById('status').textContent =
+                    'Error: ' + error.message;
+
+                console.error(error);
+            });
     </script>
+
 </body>
 </html>
